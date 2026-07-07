@@ -1,0 +1,207 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="row my-4 g-4">
+  <!-- Left Side: User Profile Card -->
+  <div class="col-lg-4 col-md-5">
+    <div class="card border-0 shadow-sm rounded-4 p-4 text-center">
+      <div class="position-relative d-inline-block mx-auto mb-3">
+        <img src="<%= profileUser.profilePic || '/uploads/default-avatar.svg' %>" alt="Profile avatar" class="rounded-circle border border-3 border-danger" style="width: 140px; height: 140px; object-fit: cover;" onerror="this.onerror=null; this.src='/uploads/default-avatar.svg';">
+        <button class="btn btn-sm btn-danger rounded-circle position-absolute bottom-0 end-0 p-2 shadow" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+          <i class="bi bi-camera-fill"></i>
+        </button>
+      </div>
+      
+      <h3 class="fw-bold mb-1"><%= profileUser.username %></h3>
+      <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-1.5 mb-3 fw-semibold small text-uppercase"><%= profileUser.role %></span>
+      
+      <p class="text-secondary small mb-4"><i class="bi bi-envelope-fill me-1"></i><%= profileUser.email %></p>
+      
+      <div class="border-top pt-3 text-start">
+        <h6 class="fw-bold text-dark mb-2">About Me</h6>
+        <p class="text-muted small mb-0"><%= profileUser.bio || "No bio added yet. Tell hosts and guests about yourself!" %></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Side: Booking History & Wishlist -->
+  <div class="col-lg-8 col-md-7">
+    <!-- Tab Controls -->
+    <ul class="nav nav-pills nav-fill bg-light p-1 rounded-pill mb-4" id="profileTab" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active rounded-pill fw-semibold" id="bookings-tab" data-bs-toggle="tab" data-bs-target="#bookings-tab-pane" type="button" role="tab" aria-controls="bookings-tab-pane" aria-selected="true">
+          <i class="bi bi-calendar-event me-2"></i>My Bookings
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link rounded-pill fw-semibold" id="wishlist-tab" data-bs-toggle="tab" data-bs-target="#wishlist-tab-pane" type="button" role="tab" aria-controls="wishlist-tab-pane" aria-selected="false">
+          <i class="bi bi-heart-fill me-2"></i>My Wishlist
+        </button>
+      </li>
+    </ul>
+
+    <!-- Tab Contents -->
+    <div class="tab-content" id="profileTabContent">
+      
+      <!-- Tab 1: Bookings History -->
+      <div class="tab-pane fade show active" id="bookings-tab-pane" role="tabpanel" aria-labelledby="bookings-tab" tabindex="0">
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+          <h4 class="fw-bold mb-4">Booking History</h4>
+
+          <% if (bookings && bookings.length) { %>
+            <div class="table-responsive">
+              <table class="table align-middle text-nowrap">
+                <thead class="table-light">
+                  <tr>
+                    <th>Listing</th>
+                    <th>Dates</th>
+                    <th>Nights</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% for (let booking of bookings) { %>
+                    <tr>
+                      <td>
+                        <div class="d-flex align-items-center">
+                          <img src="<%= booking.listing.images[0] || '/uploads/default-property.jpg' %>" alt="Listing" class="rounded me-3 border" style="width: 50px; height: 50px; object-fit: cover;" onerror="this.src='/uploads/default-property.jpg'">
+                          <div>
+                            <a href="/listings/<%= booking.listing._id %>" class="text-decoration-none text-dark fw-bold small"><%= booking.listing.title %></a>
+                            <div class="text-muted small"><%= booking.listing.location.city %></div>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="small">
+                        <%= new Date(booking.checkIn).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' }) %> - 
+                        <%= new Date(booking.checkOut).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' }) %>
+                      </td>
+                      <td class="small"><%= booking.numDays %> nights</td>
+                      <td class="fw-bold text-dark small">₹<%= booking.grandTotal.toLocaleString('en-IN') %></td>
+                      <td>
+                        <% if (booking.status === 'confirmed') { %>
+                          <span class="badge bg-success-subtle text-success rounded-pill px-2.5 py-1">Confirmed</span>
+                        <% } else { %>
+                          <span class="badge bg-secondary-subtle text-secondary rounded-pill px-2.5 py-1">Cancelled</span>
+                        <% } %>
+                      </td>
+                      <td>
+                        <!-- Cancel button only if stay is confirmed and check-in date is in the future -->
+                        <% if (booking.status === 'confirmed' && new Date(booking.checkIn) > new Date()) { %>
+                          <form action="/bookings/<%= booking._id %>/cancel?_method=PUT" method="POST" onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+                            <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                              Cancel
+                            </button>
+                          </form>
+                        <% } else { %>
+                          <span class="text-muted small">-</span>
+                        <% } %>
+                      </td>
+                    </tr>
+                  <% } %>
+                </tbody>
+              </table>
+            </div>
+          <% } else { %>
+            <div class="text-center py-5">
+              <div class="text-muted mb-3"><i class="bi bi-journal-x" style="font-size: 3rem;"></i></div>
+              <h5>No bookings yet</h5>
+              <p class="text-muted small">Once you book a stay, your reservations will show up here.</p>
+              <a href="/listings" class="btn btn-danger btn-sm rounded-pill px-4 mt-2">Explore Homes</a>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Tab 2: Wishlist Listings Grid -->
+      <div class="tab-pane fade" id="wishlist-tab-pane" role="tabpanel" aria-labelledby="wishlist-tab" tabindex="0">
+        <div class="card border-0 shadow-sm rounded-4 p-4">
+          <h4 class="fw-bold mb-4">My Wishlist</h4>
+          
+          <div class="row row-cols-1 row-cols-md-2 g-4">
+            <% if (profileUser.wishlist && profileUser.wishlist.length) { %>
+              <% for (let item of profileUser.wishlist) { %>
+                <div class="col">
+                  <div class="card h-100 listing-card border-0">
+                    <!-- Wishlist Toggle Action Button -->
+                    <form action="/users/wishlist/<%= item._id %>" method="POST" class="d-inline">
+                      <button type="submit" class="favorite-btn active">
+                        <i class="bi bi-heart-fill text-danger"></i>
+                      </button>
+                    </form>
+                    
+                    <a href="/listings/<%= item._id %>" class="text-decoration-none text-dark">
+                      <div class="card-img-wrapper mb-2" style="aspect-ratio: 1.6 / 1;">
+                        <img src="<%= item.images[0] || '/uploads/default-property.jpg' %>" class="card-img-top" alt="<%= item.title %>" onerror="this.src='/uploads/default-property.jpg'">
+                      </div>
+                      <div class="card-body p-0">
+                        <h6 class="fw-bold text-truncate mb-1"><%= item.title %></h6>
+                        <p class="text-muted small mb-1"><%= item.location.city %>, <%= item.location.country %></p>
+                        <p class="fw-bold mb-0">₹<%= item.price.toLocaleString('en-IN') %> <span class="fw-normal text-muted small">/ night</span></p>
+                      </div>
+                    </a>
+                  </div>
+                </div>
+              <% } %>
+            <% } else { %>
+              <div class="col-12 text-center py-5">
+                <div class="text-muted mb-3"><i class="bi bi-heartbreak" style="font-size: 3rem;"></i></div>
+                <h5>Your wishlist is empty</h5>
+                <p class="text-muted small">Tap the heart icon on any property to add it to your wishlist.</p>
+                <a href="/listings" class="btn btn-danger btn-sm rounded-pill px-4 mt-2">Explore Homes</a>
+              </div>
+            <% } %>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Edit Profile Modal -->
+<div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow rounded-4 p-3">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold" id="editProfileModalLabel">Edit Profile Details</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form action="/users/profile/edit" method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
+          <!-- Bio Input -->
+          <div class="form-floating mb-3">
+            <textarea name="bio" class="form-control" id="modalBio" placeholder="About you" style="height: 120px;"><%= profileUser.bio %></textarea>
+            <label for="modalBio">Tell us about yourself</label>
+          </div>
+          
+          <!-- Avatar File Input -->
+          <div class="mb-4">
+            <label for="profilePic" class="form-label fw-semibold text-secondary">Change Profile Avatar</label>
+            <input type="file" name="profilePic" class="form-control" id="profilePic" accept="image/*">
+            <div class="form-text">Supported formats: JPG, PNG, WEBP.</div>
+          </div>
+          
+          <button type="submit" class="btn btn-danger w-100 rounded-pill py-2.5 fw-semibold shadow-sm">Save Profile Changes</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap Validation Script -->
+<script>
+  (() => {
+    'use strict'
+    const forms = document.querySelectorAll('.needs-validation')
+    Array.from(forms).forEach(form => {
+      form.addEventListener('submit', event => {
+        if (!form.checkValidity()) {
+          event.preventDefault()
+          event.stopPropagation()
+        }
+        form.classList.add('was-validated')
+      }, false)
+    })
+  })()
+</script>

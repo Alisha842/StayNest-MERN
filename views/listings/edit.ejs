@@ -1,0 +1,135 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="row justify-content-center">
+  <div class="col-md-10 col-lg-8 my-4">
+    <div class="card shadow border-0 rounded-4 p-4">
+      <div class="card-body">
+        <h2 class="card-title fw-bold text-center mb-2">Edit Your Listing</h2>
+        <p class="text-muted text-center mb-4">Modify the details of your hosted property.</p>
+        
+        <!-- Form configured for PUT request via method-override and enctype for image uploads -->
+        <form action="/listings/<%= listing._id %>?_method=PUT" method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
+          
+          <!-- Title -->
+          <div class="form-floating mb-3">
+            <input type="text" name="title" class="form-control" id="title" placeholder="Listing Title" value="<%= listing.title %>" required minlength="5">
+            <label for="title">Listing Title</label>
+            <div class="invalid-feedback">Title is required (minimum 5 characters).</div>
+          </div>
+          
+          <!-- Category and Price -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <div class="form-floating">
+                <select name="category" class="form-select" id="category" required>
+                  <% 
+                    const categories = ["Beachfront", "Cabins", "Trending", "Farms", "Villas", "Castles", "Pools", "Mansions"];
+                  %>
+                  <% for (let cat of categories) { %>
+                    <option value="<%= cat %>" <%= listing.category === cat ? 'selected' : '' %>><%= cat %></option>
+                  <% } %>
+                </select>
+                <label for="category">Category</label>
+                <div class="invalid-feedback">Please select a category.</div>
+              </div>
+            </div>
+            
+            <div class="col-md-6">
+              <div class="form-floating">
+                <input type="number" name="price" class="form-control" id="price" placeholder="Price per night" value="<%= listing.price %>" required min="1">
+                <label for="price">Price per Night (₹)</label>
+                <div class="invalid-feedback">Price must be a positive number.</div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Max Guests -->
+          <div class="form-floating mb-3">
+            <input type="number" name="maxGuests" class="form-control" id="maxGuests" placeholder="Maximum Guests" value="<%= listing.maxGuests %>" required min="1">
+            <label for="maxGuests">Maximum Guests</label>
+            <div class="invalid-feedback">Please specify maximum guests (minimum 1).</div>
+          </div>
+          
+          <!-- Description -->
+          <div class="form-floating mb-3">
+            <textarea name="description" class="form-control" id="description" placeholder="Describe your property" style="height: 150px;" required><%= listing.description %></textarea>
+            <label for="description">Property Description</label>
+            <div class="invalid-feedback">Please describe your property.</div>
+          </div>
+          
+          <!-- Address (City, State, Country) -->
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <div class="form-floating">
+                <input type="text" name="city" class="form-control" id="city" placeholder="City" value="<%= listing.location.city %>" required>
+                <label for="city">City</label>
+                <div class="invalid-feedback">City is required.</div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-floating">
+                <input type="text" name="state" class="form-control" id="state" placeholder="State" value="<%= listing.location.state || '' %>">
+                <label for="state">State (Optional)</label>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-floating">
+                <input type="text" name="country" class="form-control" id="country" placeholder="Country" value="<%= listing.location.country %>" required>
+                <label for="country">Country</label>
+                <div class="invalid-feedback">Country is required.</div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Amenities -->
+          <div class="form-floating mb-3">
+            <input type="text" name="amenities" class="form-control" id="amenities" placeholder="Amenities" value="<%= listing.amenities.join(', ') %>">
+            <label for="amenities">Amenities (comma-separated)</label>
+          </div>
+          
+          <!-- Image Upload -->
+          <div class="mb-4">
+            <label for="images" class="form-label fw-semibold text-secondary">Upload New Property Images (Leave empty to keep existing images)</label>
+            <input type="file" name="images" class="form-control" id="images" multiple accept="image/*">
+            <div class="form-text">Uploading new images will replace the current images on the listing.</div>
+            
+            <!-- Existing Images Preview -->
+            <div class="mt-3">
+              <p class="text-secondary small fw-semibold mb-2">Current Images:</p>
+              <div class="d-flex gap-2 flex-wrap">
+                <% for (let img of listing.images) { %>
+                  <img src="<%= img %>" alt="Current" class="rounded border" style="width: 80px; height: 80px; object-fit: cover;">
+                <% } %>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Submit Actions -->
+          <div class="d-flex gap-3 justify-content-end">
+            <a href="/listings/<%= listing._id %>" class="btn btn-outline-secondary rounded-pill px-4 py-2">Cancel</a>
+            <button type="submit" class="btn btn-danger rounded-pill px-4 py-2 fw-semibold shadow-sm">
+              Save Changes
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap Validation Script -->
+<script>
+  (() => {
+    'use strict'
+    const forms = document.querySelectorAll('.needs-validation')
+    Array.from(forms).forEach(form => {
+      form.addEventListener('submit', event => {
+        if (!form.checkValidity()) {
+          event.preventDefault()
+          event.stopPropagation()
+        }
+        form.classList.add('was-validated')
+      }, false)
+    })
+  })()
+</script>

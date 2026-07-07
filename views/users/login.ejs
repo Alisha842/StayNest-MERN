@@ -1,0 +1,55 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-5 my-5">
+    <div class="card shadow border-0 rounded-4 p-4">
+      <div class="card-body">
+        <h2 class="card-title text-center mb-4 fw-bold">Welcome Back</h2>
+        
+        <!-- Login Form with Bootstrap Client-Side Validation -->
+        <form action="/login" method="POST" class="needs-validation" novalidate>
+          
+          <!-- Username Input -->
+          <div class="form-floating mb-3">
+            <input type="text" name="username" class="form-control" id="username" placeholder="Username" required>
+            <label for="username"><i class="bi bi-person-fill me-2 text-muted"></i>Username</label>
+            <div class="invalid-feedback">Please enter your username.</div>
+          </div>
+          
+          <!-- Password Input -->
+          <div class="form-floating mb-4">
+            <input type="password" name="password" class="form-control" id="password" placeholder="Password" required>
+            <label for="password"><i class="bi bi-lock-fill me-2 text-muted"></i>Password</label>
+            <div class="invalid-feedback">Please enter your password.</div>
+          </div>
+          
+          <!-- Submit Button -->
+          <button type="submit" class="btn btn-danger w-100 py-2.5 rounded-pill fw-semibold shadow-sm mb-3">
+            Log In
+          </button>
+        </form>
+        
+        <div class="text-center text-muted mt-3">
+          New to StayNest? <a href="/signup" class="text-danger fw-semibold text-decoration-none">Sign Up</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap Client-side Validation Script -->
+<script>
+  (() => {
+    'use strict'
+    const forms = document.querySelectorAll('.needs-validation')
+    Array.from(forms).forEach(form => {
+      form.addEventListener('submit', event => {
+        if (!form.checkValidity()) {
+          event.preventDefault()
+          event.stopPropagation()
+        }
+        form.classList.add('was-validated')
+      }, false)
+    })
+  })()
+</script>

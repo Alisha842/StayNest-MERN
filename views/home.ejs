@@ -1,0 +1,123 @@
+<% layout('layouts/boilerplate') %>
+
+<!-- Hero Banner & Search Bar -->
+<div class="hero-banner d-flex align-items-center justify-content-center text-white text-center p-4 mb-5">
+  <div class="w-100" style="max-width: 700px;">
+    <h1 class="display-4 fw-bold mb-3">Find Your Next Adventure</h1>
+    <p class="fs-5 mb-4 text-white-50">Discover unique homes, cozy cabins, and premium villas for your perfect getaway.</p>
+    
+    <!-- Home Search Bar -->
+    <div class="mx-auto search-bar-home">
+      <form action="/listings" method="GET" class="row g-2 align-items-center">
+        <!-- City Input -->
+        <div class="col-md-9 text-start">
+          <label class="form-label text-dark fw-semibold mb-0 ms-3 d-none d-md-block" style="font-size: 0.75rem;">WHERE</label>
+          <input type="text" name="search" class="form-control border-0 bg-transparent py-2 ps-3 shadow-none text-dark" placeholder="Search by city (e.g. Goa, Mumbai, Delhi)..." required>
+        </div>
+        <!-- Submit Button -->
+        <div class="col-md-3">
+          <button type="submit" class="btn btn-danger w-100 rounded-pill py-2.5 fw-semibold d-flex align-items-center justify-content-center">
+            <i class="bi bi-search me-2"></i>Search
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Categories Filter Bar -->
+<div class="mb-4">
+  <h4 class="mb-3 fw-bold">Explore by Category</h4>
+  <div class="categories-container border-bottom pb-3">
+    <a href="/listings?category=Beachfront" class="category-item">
+      <i class="bi bi-water"></i>
+      <span>Beachfront</span>
+    </a>
+    <a href="/listings?category=Cabins" class="category-item">
+      <i class="bi bi-tree"></i>
+      <span>Cabins</span>
+    </a>
+    <a href="/listings?category=Trending" class="category-item">
+      <i class="bi bi-fire"></i>
+      <span>Trending</span>
+    </a>
+    <a href="/listings?category=Farms" class="category-item">
+      <i class="bi bi-flower1"></i>
+      <span>Farms</span>
+    </a>
+    <a href="/listings?category=Villas" class="category-item">
+      <i class="bi bi-building"></i>
+      <span>Villas</span>
+    </a>
+    <a href="/listings?category=Castles" class="category-item">
+      <i class="bi bi-castle"></i>
+      <span>Castles</span>
+    </a>
+    <a href="/listings?category=Pools" class="category-item">
+      <i class="bi bi-droplet"></i>
+      <span>Amazing Pools</span>
+    </a>
+    <a href="/listings?category=Mansions" class="category-item">
+      <i class="bi bi-bank"></i>
+      <span>Mansions</span>
+    </a>
+  </div>
+</div>
+
+<!-- Featured Properties Section -->
+<div class="my-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h3 class="fw-bold mb-1">Featured Stays</h3>
+      <p class="text-muted">Handpicked premium properties for a memorable stay</p>
+    </div>
+    <a href="/listings" class="btn btn-outline-dark rounded-pill px-4 btn-sm fw-medium">View All Properties</a>
+  </div>
+
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+    <% if (listings && listings.length) { %>
+      <% for (let listing of listings) { %>
+        <div class="col">
+          <div class="card h-100 listing-card">
+            <!-- Favorite button (Wishlist) -->
+            <% if (currentUser) { %>
+              <form action="/users/wishlist/<%= listing._id %>" method="POST" class="d-inline">
+                <button type="submit" class="favorite-btn <%= currentUser.wishlist.includes(listing._id.toString()) ? 'active' : '' %>">
+                  <i class="bi <%= currentUser.wishlist.includes(listing._id.toString()) ? 'bi-heart-fill text-danger' : 'bi-heart' %>"></i>
+                </button>
+              </form>
+            <% } %>
+
+            <a href="/listings/<%= listing._id %>" class="text-decoration-none text-dark">
+              <div class="card-img-wrapper mb-2">
+                <img src="<%= listing.images[0] || 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=500&q=80' %>" class="card-img-top" alt="<%= listing.title %>">
+              </div>
+              <div class="card-body p-0">
+                <div class="d-flex justify-content-between align-items-center">
+                  <h6 class="card-title fw-bold mb-0 text-truncate" style="max-width: 80%;"><%= listing.location.city %>, <%= listing.location.country %></h6>
+                  <% if (listing.averageRating) { %>
+                    <span class="small fw-semibold"><i class="bi bi-star-fill text-warning me-1"></i><%= listing.averageRating.toFixed(1) %></span>
+                  <% } else { %>
+                    <span class="small text-muted"><i class="bi bi-star me-1"></i>New</span>
+                  <% } %>
+                </div>
+                <p class="card-text text-muted small mb-1"><%= listing.category %></p>
+                <p class="card-text fw-bold text-dark mb-0">₹<%= listing.price.toLocaleString('en-IN') %> <span class="fw-normal text-muted" style="font-size: 0.85rem;">/ night</span></p>
+              </div>
+            </a>
+          </div>
+        </div>
+      <% } %>
+    <% } else { %>
+      <!-- Fallback Placeholder Properties if db is empty -->
+      <div class="col-12 text-center py-5">
+        <div class="text-muted mb-3">
+          <i class="bi bi-house-x" style="font-size: 3rem;"></i>
+        </div>
+        <h5>No properties listed yet</h5>
+        <p class="text-muted">Register a host account to list properties, or run our seed script!</p>
+        <a href="/listings" class="btn btn-danger rounded-pill px-4 mt-2">Browse All Listings</a>
+      </div>
+    <% } %>
+  </div>
+</div>

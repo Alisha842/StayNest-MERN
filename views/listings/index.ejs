@@ -1,0 +1,133 @@
+<% layout('layouts/boilerplate') %>
+
+<!-- Categories & Filters Bar -->
+<div class="row align-items-center mb-4 g-3">
+  <!-- Categories Filter List -->
+  <div class="col-lg-8 col-md-7">
+    <div class="categories-container pb-2">
+      <% 
+        const categories = [
+          { name: "Beachfront", icon: "bi-water" },
+          { name: "Cabins", icon: "bi-tree" },
+          { name: "Trending", icon: "bi-fire" },
+          { name: "Farms", icon: "bi-flower1" },
+          { name: "Villas", icon: "bi-building" },
+          { name: "Castles", icon: "bi-castle" },
+          { name: "Pools", icon: "bi-droplet" },
+          { name: "Mansions", icon: "bi-bank" }
+        ];
+      %>
+      <% for (let cat of categories) { %>
+        <a href="/listings?category=<%= cat.name %>&search=<%= searchVal %>&sort=<%= sortVal %>" 
+           class="category-item <%= categoryVal === cat.name ? 'active' : '' %>">
+          <i class="<%= cat.icon %>"></i>
+          <span><%= cat.name %></span>
+        </a>
+      <% } %>
+    </div>
+  </div>
+  
+  <!-- Sorting Filter Dropdown -->
+  <div class="col-lg-4 col-md-5 d-flex justify-content-md-end align-items-center">
+    <label class="form-label mb-0 me-2 text-muted small fw-semibold text-nowrap">Sort By:</label>
+    <select class="form-select form-select-sm rounded-pill px-3 py-1.5 border-secondary-subtle" style="width: auto; min-width: 160px;" onchange="location = this.value;">
+      <option value="/listings?search=<%= searchVal %>&category=<%= categoryVal %>&sort=newest" <%= sortVal === 'newest' || !sortVal ? 'selected' : '' %>>Newest</option>
+      <option value="/listings?search=<%= searchVal %>&category=<%= categoryVal %>&sort=price_asc" <%= sortVal === 'price_asc' ? 'selected' : '' %>>Price: Low to High</option>
+      <option value="/listings?search=<%= searchVal %>&category=<%= categoryVal %>&sort=price_desc" <%= sortVal === 'price_desc' ? 'selected' : '' %>>Price: High to Low</option>
+      <option value="/listings?search=<%= searchVal %>&category=<%= categoryVal %>&sort=rating" <%= sortVal === 'rating' ? 'selected' : '' %>>Top Rated</option>
+    </select>
+  </div>
+</div>
+
+<!-- Search Results Meta Info -->
+<% if (searchVal || categoryVal) { %>
+  <div class="alert alert-light border rounded-pill py-2 px-4 mb-4 d-flex align-items-center justify-content-between shadow-sm">
+    <div>
+      <span class="text-muted">Showing results for:</span>
+      <% if (searchVal) { %><span class="badge bg-secondary-subtle text-secondary fs-7 rounded-pill ms-2 px-3 py-1.5"><i class="bi bi-geo-alt me-1 text-danger"></i><%= searchVal %></span><% } %>
+      <% if (categoryVal) { %><span class="badge bg-danger-subtle text-danger fs-7 rounded-pill ms-2 px-3 py-1.5"><i class="bi bi-tag-fill me-1"></i><%= categoryVal %></span><% } %>
+    </div>
+    <a href="/listings" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1 border-0">Clear Filters</a>
+  </div>
+<% } %>
+
+<!-- Listings Card Grid -->
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+  <% if (listings && listings.length) { %>
+    <% for (let listing of listings) { %>
+      <div class="col">
+        <div class="card h-100 listing-card">
+          <!-- Wishlist Heart Button -->
+          <% if (currentUser) { %>
+            <form action="/users/wishlist/<%= listing._id %>" method="POST" class="d-inline">
+              <button type="submit" class="favorite-btn">
+                <% if (currentUser.wishlist && currentUser.wishlist.some(id => id.toString() === listing._id.toString())) { %>
+                  <i class="bi bi-heart-fill text-danger"></i>
+                <% } else { %>
+                  <i class="bi bi-heart"></i>
+                <% } %>
+              </button>
+            </form>
+          <% } %>
+
+          <a href="/listings/<%= listing._id %>" class="text-decoration-none text-dark">
+            <div class="card-img-wrapper mb-2">
+              <img src="<%= listing.images[0] || '/uploads/default-property.jpg' %>" class="card-img-top" alt="<%= listing.title %>" onerror="this.src='/uploads/default-property.jpg'">
+            </div>
+            <div class="card-body p-0">
+              <div class="d-flex justify-content-between align-items-center">
+                <h6 class="card-title fw-bold mb-0 text-truncate" style="max-width: 80%;"><%= listing.location.city %>, <%= listing.location.country %></h6>
+                <% if (listing.averageRating) { %>
+                  <span class="small fw-semibold"><i class="bi bi-star-fill text-warning me-1"></i><%= listing.averageRating.toFixed(1) %></span>
+                <% } else { %>
+                  <span class="small text-muted"><i class="bi bi-star me-1"></i>New</span>
+                <% } %>
+              </div>
+              <p class="card-text text-muted small mb-1"><%= listing.category %></p>
+              <p class="card-text fw-bold text-dark mb-0">₹<%= listing.price.toLocaleString('en-IN') %> <span class="fw-normal text-muted" style="font-size: 0.85rem;">/ night</span></p>
+            </div>
+          </a>
+        </div>
+      </div>
+    <% } %>
+  <% } else { %>
+    <div class="col-12 text-center py-5">
+      <div class="text-muted mb-3">
+        <i class="bi bi-search-heart" style="font-size: 4rem;"></i>
+      </div>
+      <h4>No listings matched your criteria</h4>
+      <p class="text-muted">Try searching for a different city or category, or view all properties.</p>
+      <a href="/listings" class="btn btn-danger rounded-pill px-4 mt-2">Reset All Searches</a>
+    </div>
+  <% } %>
+</div>
+
+<!-- Pagination Controls -->
+<% if (totalPages > 1) { %>
+  <nav class="my-5 d-flex justify-content-center">
+    <ul class="pagination pagination-md shadow-sm rounded-pill overflow-hidden border">
+      <!-- Previous Page Link -->
+      <li class="page-item <%= currentPage === 1 ? 'disabled' : '' %>">
+        <a class="page-link border-0 text-danger" href="/listings?page=<%= currentPage - 1 %>&search=<%= searchVal %>&category=<%= categoryVal %>&sort=<%= sortVal %>">
+          <i class="bi bi-chevron-left"></i>
+        </a>
+      </li>
+      
+      <!-- Page Numbers -->
+      <% for (let i = 1; i <= totalPages; i++) { %>
+        <li class="page-item <%= currentPage === i ? 'active bg-danger' : '' %>">
+          <a class="page-link border-0 <%= currentPage === i ? 'text-white bg-danger' : 'text-dark' %>" href="/listings?page=<%= i %>&search=<%= searchVal %>&category=<%= categoryVal %>&sort=<%= sortVal %>">
+            <%= i %>
+          </a>
+        </li>
+      <% } %>
+      
+      <!-- Next Page Link -->
+      <li class="page-item <%= currentPage === totalPages ? 'disabled' : '' %>">
+        <a class="page-link border-0 text-danger" href="/listings?page=<%= currentPage + 1 %>&search=<%= searchVal %>&category=<%= categoryVal %>&sort=<%= sortVal %>">
+          <i class="bi bi-chevron-right"></i>
+        </a>
+      </li>
+    </ul>
+  </nav>
+<% } %>

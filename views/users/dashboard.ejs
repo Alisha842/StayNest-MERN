@@ -1,0 +1,118 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="my-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">Host Dashboard</h2>
+      <p class="text-muted mb-0">Manage your listings and keep track of guest reservations.</p>
+    </div>
+    <a href="/listings/new" class="btn btn-danger rounded-pill px-4 fw-semibold shadow-sm">
+      <i class="bi bi-plus-circle me-1"></i>List a New Home
+    </a>
+  </div>
+
+  <div class="row g-4">
+    <!-- Left Column: Manage Properties -->
+    <div class="col-lg-7">
+      <div class="card border-0 shadow-sm rounded-4 p-4">
+        <h4 class="fw-bold mb-3"><i class="bi bi-houses me-2 text-danger"></i>My Active Listings (<%= listings.length %>)</h4>
+        
+        <% if (listings && listings.length) { %>
+          <div class="d-flex flex-column gap-3">
+            <% for (let listing of listings) { %>
+              <div class="card border border-light-subtle rounded-3 overflow-hidden shadow-sm">
+                <div class="row g-0">
+                  <div class="col-md-3">
+                    <img src="<%= listing.images[0] || '/uploads/default-property.jpg' %>" alt="<%= listing.title %>" class="w-100 h-100" style="object-fit: cover; min-height: 110px;" onerror="this.src='/uploads/default-property.jpg'">
+                  </div>
+                  <div class="col-md-9 d-flex flex-column justify-content-between p-3">
+                    <div>
+                      <div class="d-flex justify-content-between align-items-start">
+                        <a href="/listings/<%= listing._id %>" class="text-decoration-none text-dark"><h6 class="fw-bold mb-1"><%= listing.title %></h6></a>
+                        <% if (listing.averageRating) { %>
+                          <span class="small fw-semibold text-nowrap"><i class="bi bi-star-fill text-warning me-1"></i><%= listing.averageRating.toFixed(1) %></span>
+                        <% } else { %>
+                          <span class="small text-muted text-nowrap"><i class="bi bi-star me-1"></i>New</span>
+                        <% } %>
+                      </div>
+                      <p class="text-muted small mb-2"><i class="bi bi-geo-alt-fill text-danger me-1"></i><%= listing.location.city %>, <%= listing.location.country %></p>
+                      <p class="fw-bold text-dark small mb-0">₹<%= listing.price.toLocaleString('en-IN') %> <span class="fw-normal text-muted">/ night</span></p>
+                    </div>
+                    
+                    <div class="d-flex gap-2 justify-content-end mt-2">
+                      <a href="/listings/<%= listing._id %>" class="btn btn-light btn-sm rounded-pill px-3 fw-medium">View</a>
+                      <a href="/listings/<%= listing._id %>/edit" class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-medium">Edit</a>
+                      <form action="/listings/<%= listing._id %>?_method=DELETE" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this listing permanently? This will delete all booking history and reviews.');">
+                        <button class="btn btn-danger btn-sm rounded-pill px-3 fw-medium">Delete</button>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            <% } %>
+          </div>
+        <% } else { %>
+          <div class="text-center py-5">
+            <div class="text-muted mb-3"><i class="bi bi-house-add" style="font-size: 3rem;"></i></div>
+            <h5>No properties listed</h5>
+            <p class="text-muted small mb-3">Earn extra income by listing your home on StayNest.</p>
+            <a href="/listings/new" class="btn btn-danger btn-sm rounded-pill px-4">Start Hosting</a>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Right Column: Reservations Received -->
+    <div class="col-lg-5">
+      <div class="card border-0 shadow-sm rounded-4 p-4">
+        <h4 class="fw-bold mb-3"><i class="bi bi-envelope-open me-2 text-danger"></i>Reservations Received</h4>
+        
+        <% if (bookings && bookings.length) { %>
+          <div class="d-flex flex-column gap-3">
+            <% for (let booking of bookings) { %>
+              <div class="border rounded-3 p-3 bg-light-subtle">
+                <div class="d-flex align-items-center justify-content-between pb-2 border-bottom mb-2">
+                  <div class="d-flex align-items-center">
+                    <img src="<%= booking.user.profilePic || '/uploads/default-avatar.svg' %>" alt="Guest" class="rounded-circle me-2 border" style="width: 36px; height: 36px; object-fit: cover;" onerror="this.onerror=null; this.src='/uploads/default-avatar.svg';">
+                    <div>
+                      <h6 class="fw-bold mb-0 text-dark small"><%= booking.user.username %></h6>
+                      <small class="text-muted" style="font-size: 0.7rem;"><%= booking.user.email %></small>
+                    </div>
+                  </div>
+                  
+                  <% if (booking.status === 'confirmed') { %>
+                    <span class="badge bg-success-subtle text-success rounded-pill px-2 py-1 small">Confirmed</span>
+                  <% else { %>
+                    <span class="badge bg-secondary-subtle text-secondary rounded-pill px-2 py-1 small">Cancelled</span>
+                  <% } %>
+                </div>
+
+                <div class="small mb-2">
+                  <div class="text-secondary mb-1">Property: <a href="/listings/<%= booking.listing._id %>" class="text-decoration-none text-dark fw-bold"><%= booking.listing.title %></a></div>
+                  <div class="text-secondary mb-1">Dates: <span class="text-dark fw-medium"><%= new Date(booking.checkIn).toLocaleDateString('en-IN', {month:'short', day:'numeric'}) %> - <%= new Date(booking.checkOut).toLocaleDateString('en-IN', {month:'short', day:'numeric', year:'numeric'}) %></span></div>
+                  <div class="text-secondary mb-1">Guests: <span class="text-dark fw-medium"><%= booking.guests %></span></div>
+                  <div class="text-secondary">Grand Total: <span class="text-danger fw-bold">₹<%= booking.grandTotal.toLocaleString('en-IN') %></span></div>
+                </div>
+
+                <!-- Cancel stay by host -->
+                <% if (booking.status === 'confirmed' && new Date(booking.checkIn) > new Date()) { %>
+                  <form action="/bookings/<%= booking._id %>/cancel?_method=PUT" method="POST" onsubmit="return confirm('Are you sure you want to cancel this guest reservation?');" class="text-end">
+                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3 py-1 fw-semibold" style="font-size: 0.75rem;">
+                      Cancel Reservation
+                    </button>
+                  </form>
+                <% } %>
+              </div>
+            <% } %>
+          </div>
+        <% } else { %>
+          <div class="text-center py-5">
+            <div class="text-muted mb-3"><i class="bi bi-calendar-x" style="font-size: 3rem;"></i></div>
+            <h5>No bookings received</h5>
+            <p class="text-muted small">Guests will book your property soon. Check back later!</p>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>

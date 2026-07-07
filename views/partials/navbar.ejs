@@ -1,0 +1,81 @@
+<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top py-3">
+  <div class="container">
+    <!-- Brand Logo -->
+    <a class="navbar-brand d-flex align-items-center text-primary fw-bold fs-4" href="/">
+      <i class="bi bi-house-heart-fill me-2 text-danger"></i>
+      <span class="text-dark">Stay</span><span class="text-danger">Nest</span>
+    </a>
+    
+    <!-- Collapsible Toggle -->
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    
+    <!-- Navbar Content -->
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <!-- Search Form (City Search Only) -->
+      <form class="d-flex mx-auto my-2 my-lg-0 search-nav-form" action="/listings" method="GET" style="max-width: 400px; width: 100%;">
+        <div class="input-group rounded-pill overflow-hidden border border-secondary-subtle">
+          <input class="form-control border-0 ps-4" type="search" name="search" placeholder="Search by city..." aria-label="Search" value="<%= typeof searchVal !== 'undefined' ? searchVal : '' %>">
+          <button class="btn btn-danger px-3 border-0" type="submit">
+            <i class="bi bi-search"></i>
+          </button>
+        </div>
+      </form>
+      
+      <!-- Right Side Actions -->
+      <ul class="navbar-nav align-items-lg-center">
+        <li class="nav-item">
+          <a class="nav-link text-dark fw-medium me-3" href="/listings">Browse Properties</a>
+        </li>
+        
+        <% if (!currentUser) { %>
+          <!-- Guest Links -->
+          <li class="nav-item">
+            <a class="nav-link text-dark fw-medium me-2" href="/login">Login</a>
+          </li>
+          <li class="nav-item">
+            <a class="btn btn-outline-danger rounded-pill px-4" href="/signup">Sign Up</a>
+          </li>
+        <% } else { %>
+          <!-- Logged In User Links -->
+          <% if (currentUser.role === 'host') { %>
+            <li class="nav-item">
+              <a class="nav-link text-danger fw-semibold me-3" href="/listings/new">
+                <i class="bi bi-plus-circle me-1"></i>Host Your Home
+              </a>
+            </li>
+          <% } %>
+          
+          <!-- User Dropdown Menu -->
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle d-flex align-items-center text-dark fw-semibold" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <img src="<%= currentUser.profilePic || '/uploads/default-avatar.svg' %>" alt="Profile" class="rounded-circle me-2 border border-2 border-danger" style="width: 32px; height: 32px; object-fit: cover;" onerror="this.onerror=null; this.src='/uploads/default-avatar.svg';">
+              <%= currentUser.username %>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 mt-2" aria-labelledby="navbarDropdown">
+              <li>
+                <a class="dropdown-item py-2" href="/users/profile">
+                  <i class="bi bi-person-circle me-2 text-secondary"></i>My Profile
+                </a>
+              </li>
+              <% if (currentUser.role === 'host') { %>
+                <li>
+                  <a class="dropdown-item py-2" href="/users/dashboard">
+                    <i class="bi bi-speedometer2 me-2 text-secondary"></i>Host Dashboard
+                  </a>
+                </li>
+              <% } %>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <a class="dropdown-item py-2 text-danger" href="/logout">
+                  <i class="bi bi-box-arrow-right me-2"></i>Logout
+                </a>
+              </li>
+            </ul>
+          </li>
+        <% } %>
+      </ul>
+    </div>
+  </div>
+</nav>
